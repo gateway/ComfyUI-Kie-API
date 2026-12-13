@@ -2,7 +2,11 @@
 
 Create images, animate stills, compose music and write prompts in ComfyUI using your Kie.ai account. You can connect the nodes together or use them with images and video you already have.
 
-## What’s new in 0.1.18
+## Recent updates
+
+**0.1.19** puts newer models first in the ComfyUI Registry description. All existing nodes and workflows are unchanged.
+
+### New in 0.1.18
 
 - **[Nano Banana 3](web/docs/KIE_NanoBanana3_Image.md)** generates images up to 8K from a prompt and up to 14 reference images. Use a mask to edit one area, add a video link for inspiration, or choose a transparent background for a cutout.
 - **[Nano Banana 3 Layer Decomposition](web/docs/KIE_NanoBanana3_LayerDecomposition.md)** splits one image into a clean background and transparent foreground layers. Each piece stays in place so you can swap the background or edit one object. The node saves the original files and a list of layers by default.
@@ -146,6 +150,7 @@ Related docs:
 
 ## Changelog
 
+- **0.1.19 (2026-12-13)** updates the registry description to list newer models first. No node changes.
 - **0.1.18 (2026-12-13)** adds Nano Banana 3 generation and layer decomposition, plus GPT Image 2.6 with controls that adapt to your chosen output format.
 - 2026-10-06 (0.1.17): Added GPT Image 2.5 Flare/Sunburst selection to both GPT Image nodes, model-aware dropdowns/validation, and transparency MASK output. Existing GPT Image 2 workflow IDs are preserved. Windows ComfyUI/live verification remains pending.
 - 2026-05-08: Bumped package version to 0.1.15 to trigger the ComfyUI build after GPT Image 2 verification.
