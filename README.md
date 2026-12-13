@@ -1,190 +1,78 @@
 # ComfyUI KIE API Nodes
 
-## Project overview
-A set of ComfyUI custom nodes that connect to the Kie.ai API for image and video generation workflows.
+Create images, animate stills, compose music and write prompts in ComfyUI using your Kie.ai account. You can connect the nodes together or use them with images and video you already have.
 
-## Why this exists
-ComfyUI users often need consistent, API-backed nodes that map directly to model capabilities and work reliably in production workflows. This pack focuses on clear inputs, predictable outputs, and practical integration.
+## What’s new in 0.1.18
 
-### Supporting Development
+- **[Nano Banana 3](web/docs/KIE_NanoBanana3_Image.md)** generates images up to 8K from a prompt and up to 14 reference images. Use a mask to edit one area, add a video link for inspiration, or choose a transparent background for a cutout.
+- **[Nano Banana 3 Layer Decomposition](web/docs/KIE_NanoBanana3_LayerDecomposition.md)** splits one image into a clean background and transparent foreground layers. Each piece stays in place so you can swap the background or edit one object. The node saves the original files and a list of layers by default.
+- **[GPT Image 2.6](web/docs/KIE_GPTImage_Native.md)** adds Flare, Sunburst and Economy to the GPT Image nodes. Choose an image, SVG or animated GIF where supported. With Flare and Sunburst, you can guide edits with a mask or mark up the image.
 
-This project is built for the ComfyUI community and maintained in personal time.
+**Try it in ComfyUI.** Search for `Nano Banana 3 Layer Decomposition` and connect **Load Image** to **image**. Start with automatic splitting at 1K. Kie.ai charges for each returned layer, including the background.
 
-If you find the nodes useful and are already planning to use **Kie.ai**, using the link below is one way to support continued development and improvements. There is no obligation, and everything works the same regardless.
+Advanced layer settings let you request 3–6 layers or describe each layer separately. They’re off by default. Windows ComfyUI and live Kie.ai testing are still pending for Nano Banana 3 and GPT Image 2.6.
 
-👉 [https://kie.ai](https://kie.ai?ref=e7565cf24a7fad4586341a87eaf21e42)
+[Setup](#setup) · [Supported models](#supported-models) · [Node guides](web/docs/README.md) · [Example workflows](#included-example-workflows) · [Changelog](#changelog)
 
-## What’s included
-- Image generation nodes
-- Image-to-video and text-to-video nodes
-- Utility helpers for grid slicing and prompt parsing
+## Setup
 
-Node-specific documentation is available in `web/docs`.
+1. Copy [config/kie_key.example.txt](config/kie_key.example.txt) to `config/kie_key.txt`.
+2. Paste your Kie.ai API key into the copy and save it. Keep this file private.
+3. Run **KIE Get Remaining Credits** in ComfyUI to check your connection and balance.
 
-## API Key Setup
+## Supported models
 
-To use these nodes, you must provide your own Kie.ai API key.
+### Images
 
-**Steps:**
-- Open `config/kie_key.example.txt`
-- Paste your Kie.ai API key into the file
-- Save the file as `kie_key.txt` in the same `config/` directory
+| Model | What you can do |
+| --- | --- |
+| [Nano Banana Pro](web/docs/KIE_NanoBananaPro_Image.md) | Create an image with up to eight references. |
+| [Nano Banana 2](web/docs/KIE_NanoBanana2_Image.md) | Combine up to 14 references and optionally use Google Search. |
+| [Nano Banana 3](web/docs/KIE_NanoBanana3_Image.md) | Generate or edit at 1K, 2K, 4K or 8K. Use up to 14 images, or up to 13 with a mask. Video references work without a mask. |
+| [Nano Banana 3 Layer Decomposition](web/docs/KIE_NanoBanana3_LayerDecomposition.md) | Get a background, matching batches of foreground images and masks, the layer count and a file list. |
+| [GPT Image 2, 2.5 and 2.6](web/docs/KIE_GPTImage_Native.md) | Generate from text or edit with up to 16 images. Choose Flare or Sunburst for 2.5 and 2.6, or Economy for 2.6. |
+| Seedream 4.5 | [Generate from text](web/docs/KIE_Seedream45_TextToImage.md) or [edit with up to 14 images](web/docs/KIE_Seedream45_Edit.md). |
+| [Flux 2 Pro and Flex](web/docs/KIE_Flux2_I2I.md) | Transform one to eight input images. |
+| Grok Imagine | [Generate from text](web/docs/KIE_GrokImagine_T2I.md) or [edit a single image](web/docs/KIE_GrokImagine_I2I.md). Pass the task ID to Grok Imagine video to animate a result. |
 
-**Important:**  
-Do **NOT** share your API key or commit it to version control.
+GPT Image shows settings for the selected model and format on recent versions of ComfyUI. Existing workflows can keep using the [legacy generation](web/docs/KIE_GPTImage2_TextToImage.md) and [editing](web/docs/KIE_GPTImage2_ImageToImage.md) nodes.
 
-## Current Available Nodes
+### Video
 
-This node pack currently includes the following nodes:
+| Model | What you can do |
+| --- | --- |
+| [Kling 2.5 Turbo Pro](web/docs/KIE_Kling25_I2V_Pro.md) | Animate a starting image and optionally supply an ending frame. |
+| Kling 2.6 | Start with [text](web/docs/kie_kling26_t2v.md) or [an image](web/docs/KIE_Kling26_I2V.md), or transfer movement from a [motion reference](web/docs/KIE_Kling26Motion_I2V.md). |
+| Kling 3.0 | [Transfer motion](web/docs/KIE_Kling3_Motion_I2V.md) from video to a still. The experimental [Video node](web/docs/KIE_Kling3_Video.md) supports single shots and multi-shot sequences up to 15 seconds. |
+| Grok Imagine | Animate [an uploaded image or a Grok result](web/docs/KIE_GrokImagine_I2V.md), or [start with text](web/docs/KIE_GrokImagine_T2V.md). |
+| [Seedance V1 Pro Fast](web/docs/KIE_SeedanceV1Pro_Fast_I2V.md) | Turn a still into a video. |
+| [Seedance 1.5 Pro](web/docs/KIE_Seedance15Pro_I2V.md) | Start with a prompt or an image. |
+| [Seedance 2.0 and 2.0 Fast](web/docs/KIE_Seedance2_Video.md) (experimental) | Combine prompts, first and last frames, and media references. |
 
-## Image Nodes
-- **Nano Banana Pro Image**
-  - Image generation node using the Googles Nano Banana Pro model
-  - Supports up to 8 optional input/reference images.
-- **Nano Banana 2**
-  - Image generation node using Nano Banana 2.
-  - Supports up to 14 optional input/reference images.
-  - Supports optional Google web-search grounding.
-- **GPT Image Text-to-Image / Image-to-Image**
-  - Native ComfyUI DynamicCombo controls show only relevant Image, SVG, or GIF settings. Requires a recent ComfyUI backend and frontend; [native controls and compatibility](web/docs/KIE_GPTImage_Native.md).
-  - Existing saved workflows retain their original nodes, labeled `[Legacy]`; new nodes use the native controls. No automatic workflow rewrite.
-  - Two nodes with a model selector: GPT Image 2, 2.5 Flare/Sunburst, and 2.6 Flare/Sunburst/Economy.
-  - Model-aware formats, aspect ratios, resolution and background controls; 2.6 Flare/Sunburst mask or transparent-markup editing.
-  - RGB IMAGE plus transparency MASK outputs, original file paths, SVG text and metadata. GIF preserves all frames and timing; SVG uses file/text outputs. Existing workflow IDs and first two output slots are preserved.
-  - Image-to-image accepts up to 16 input/reference images via ComfyUI batch.
-- **Seedream Text-to-Image / Edit**
-  - Text-to-image and image-editing node for Seedream models.
-  - Supports prompt-based generation and edits (edit node accepts up to 14 input images).
-- **Flux 2 Image-to-Image (Pro/Flex)**
-  - Image-to-image node with a model dropdown for Pro or Flex.
-  - Accepts 1–8 input images via ComfyUI batch.
-- **Grok Imagine Text-to-Image**
-  - Generates one or more images from a text prompt.
-  - Returns the image batch plus a `task_id` for downstream Grok I2V chaining.
-- **Grok Imagine Image-to-Image**
-  - Generates one or more edited images from a single uploaded source image.
-  - Returns the image batch plus a `task_id` for downstream Grok I2V chaining.
+### Text and music
 
-## Video Nodes
-- **Kling 2.6 Image-to-Video**
-  - Generates video from a single input image.
-  - Uses the Kling 2.6 image-to-video model.
-- **Kling 2.5 I2V Pro**
-  - Generates video from a required first image and optional tail image.
-  - Uses the Kling 2.5 Turbo image-to-video Pro model.
-- **Kling 2.6 Text-to-Video**
-  - Generates video directly from a text prompt.
-  - Supports aspect ratio, duration, and sound options as exposed by the API.
-- **Grok Imagine Text-to-Video**
-  - Generates video directly from a text prompt.
-  - Supports aspect ratio, mode, duration, and resolution options from the KIE Grok Imagine API.
-- **Grok Imagine Image-to-Video**
-  - Generates video from either one uploaded external image or a Grok image-generation task reference.
-  - Supports `task_id` + `index` selection for animating one of Grok's generated images.
-- **Kling 2.6 Motion-Control Image-to-Video**
-  - Image-to-video generation with additional motion control parameters.
-  - Designed for more directed camera and motion behavior.
-- **Kling 3.0 Motion-Control Image-to-Video**
-  - Generates video from a required reference image and a required motion-driver video.
-  - Mirrors the Kling 2.6 motion-control node shape with Kling 3.0 model routing.
-  - Keeps prompt optional and returns a ComfyUI VIDEO output.
-- **Kling 3.0 (Video)**
-  - Supports single-shot or multi-shot generation.
-  - Supports optional first/last frame control and named element references.
-  - In multi-shot mode, total duration is computed from shot durations (max 15s).
-  - Optional `kling_data` input allows direct execution from preflight-validated payloads.
-  - **Experimental / development status:** not production-ready yet.
-- **Seedance V1 Pro (Fast) Image-to-Video**  
-  Fast image-to-video generation optimized for quick iteration.
-- **Seedance 1.5 Pro Image-to-Video, Text-to-Video**  
-  Higher-quality image-to-video generation using the Seedance 1.5 Pro model.
-- **Seedance 2.0 Video [Experimental]**
-  - Supports text-to-video, first-frame I2V, first+last-frame I2V, multimodal references, and mixed frame+reference payloads.
-  - Includes a model selector for `bytedance/seedance-2-fast` and `bytedance/seedance-2`.
-  - Includes a preflight node for validating payload structure and showing resolved media-field ordering before spending credits.
-  - Experimental / development status: payload transport is aligned, but prompt-side reference semantics such as `@Image1` remain model-behavior dependent and should be validated per workflow.
+| Model | What you can do |
+| --- | --- |
+| [Gemini 2.5 and 3](web/docs/KIE_Gemini3Pro_LLM.md) (experimental) | Choose Pro or Flash to write prompts or ask about images, video and audio. Google Search and reasoning options vary by model. |
+| Suno V4, V4.5, V4.5 Plus, V4.5 All and V5 | Use [Basic](web/docs/KIE_Suno_Music_Basic.md) to create two songs and cover images, or [Advanced](web/docs/KIE_Suno_Music_Advanced.md) to adjust style and creativity. |
 
-## LLM Nodes
-- **Gemini (LLM) [Experimental]**
-  - Text generation node using Gemini 2.5/3 Pro/Flash chat completions.
-  - Supports role selection, media inputs (images/video/audio), optional reasoning output, and Google Search toggle.
+### Workflow helpers
 
-## Audio Nodes
-- **Suno Music (Basic)**
-  - Minimal inputs: title, style, prompt, model, instrument, tags, gender.
-  - Returns two AUDIO outputs + two cover images via KIE Suno API `generate` + `record-info` polling.
-- **Suno Music (Advanced)**
-  - Adds style/creative weights to the Basic node.
-  - Returns two AUDIO outputs + two cover images via KIE Suno API `generate` + `record-info` polling.
-
-## Utility / Helper Nodes
-
-- **Get Remaining Credits**
-  - Return number of credits remaining
-  - Useful for verifying that your API key is working
-  
-- **GridSlice**
-  - Splits a grid image (such as 2×2 or 3×3) into individual images for downstream processing.
-
-- **Prompt Grid JSON Parser**
-  - Parses structured JSON output (for example, from an LLM) into individual prompt outputs.
-  - Designed for multi-image and storyboard-style workflows.
-- **System Prompt Selector**
-  - Combines a user prompt with a system prompt template from `prompts/`.
-  - See [prompts/README.md](prompts/README.md) for creating new templates.
-- **Kling Elements + Kling Elements Batch**
-  - Build named Kling elements (image/video) and batch them for Kling 3.0 prompts using `@element_name`.
-- **Kling 3.0 Preflight**
-  - Validates/uploads inputs and returns exact createTask payload JSON without running generation.
-  - Outputs `kling_data` for direct chaining into `Kling 3.0 (Video)`.
-  - Recommended before using Kling 3.0 generation while the node is in development.
-
-## Documentation Hub
-
-Use this section after reviewing Current Available Nodes.
-
-- Full docs index (all nodes): [`web/docs/README.md`](web/docs/README.md)
-- GPT Image 2 / 2.5 / 2.6 status: both modes are implemented and documented. Mac payload/widget/schema checks pass; Windows ComfyUI and paid-provider verification remain pending.
-- Kling 3.0 motion status: implemented in this repo with both the node doc and API spec linked below.
-- Grok Imagine status: `T2I`, `I2I`, `T2V`, and `I2V` are implemented in this repo.
-- Image generation node docs:
-  - [`web/docs/KIE_GPTImage2_TextToImage.md`](web/docs/KIE_GPTImage2_TextToImage.md) - GPT Image 2 / 2.5 / 2.6 text-to-image node reference.
-  - [`web/docs/KIE_GPTImage2_ImageToImage.md`](web/docs/KIE_GPTImage2_ImageToImage.md) - GPT Image 2 / 2.5 / 2.6 image-to-image node reference.
-  - [`web/docs/KIE_GrokImagine_T2I.md`](web/docs/KIE_GrokImagine_T2I.md) - Grok Imagine text-to-image node reference.
-  - [`web/docs/KIE_GrokImagine_I2I.md`](web/docs/KIE_GrokImagine_I2I.md) - Grok Imagine image-to-image node reference.
-  - [`web/docs/KIE_GrokImagine_T2V.md`](web/docs/KIE_GrokImagine_T2V.md) - Grok Imagine text-to-video node reference.
-  - [`web/docs/KIE_GrokImagine_I2V.md`](web/docs/KIE_GrokImagine_I2V.md) - Grok Imagine image-to-video node reference.
-- Kling 3.0 motion docs:
-  - [`web/docs/KIE_Kling3_Motion_I2V.md`](web/docs/KIE_Kling3_Motion_I2V.md) - Kling 3.0 motion-control node reference.
-  - [`web/docs/KIE_Kling3_Motion_I2V_Spec.md`](web/docs/KIE_Kling3_Motion_I2V_Spec.md) - Kling 3.0 motion-control image-to-video API reference.
-- API specs:
-  - [`web/docs/KIE_GrokImagine_T2V_Spec.md`](web/docs/KIE_GrokImagine_T2V_Spec.md) - Grok Imagine text-to-video API reference.
-  - [`web/docs/KIE_GrokImagine_I2V_Spec.md`](web/docs/KIE_GrokImagine_I2V_Spec.md) - Grok Imagine image-to-video API reference.
-  - [`web/docs/KIE_GrokImagine_T2I_Spec.md`](web/docs/KIE_GrokImagine_T2I_Spec.md) - Grok Imagine text-to-image API reference.
-  - [`web/docs/KIE_GrokImagine_I2I_Spec.md`](web/docs/KIE_GrokImagine_I2I_Spec.md) - Grok Imagine image-to-image API reference.
-- Recommended Kling 3 reading order:
-  - [`web/docs/KIE_Kling_Elements.md`](web/docs/KIE_Kling_Elements.md)
-  - [`web/docs/KIE_Kling_Elements_Batch.md`](web/docs/KIE_Kling_Elements_Batch.md)
-  - [`web/docs/KIE_Kling3_Preflight.md`](web/docs/KIE_Kling3_Preflight.md)
-  - [`web/docs/KIE_Kling3_Video.md`](web/docs/KIE_Kling3_Video.md)
-  - [`web/docs/KIE_Kling3_Motion_I2V.md`](web/docs/KIE_Kling3_Motion_I2V.md)
-  - [`web/docs/KIE_Kling3_Motion_I2V_Spec.md`](web/docs/KIE_Kling3_Motion_I2V_Spec.md)
-- Example workflows:
-  - [`Kie-AI-Nodes.json`](Kie-AI-Nodes.json)
-  - [`Kie-AI-Banana-Pro-Grid.json`](Kie-AI-Banana-Pro-Grid.json)
-  - [`KIE-AI-Banana-Pro-Banana-Pro.json`](KIE-AI-Banana-Pro-Banana-Pro.json)
-  - [`example_workflows/Kie AI - Kling 3.0 Motion.json`](example_workflows/Kie%20AI%20-%20Kling%203.0%20Motion.json)
+- Check your balance with [Get Remaining Credits](web/docs/KIE_GetRemainingCredits.md).
+- Split a contact sheet with [Grid Slice](web/docs/KIE_GridSlice.md), extract prompts with [Parse Prompt Grid JSON](web/docs/kie_prompt_grid.md) or reuse [prompt templates](prompts/README.md) with [System Prompt Selector](web/docs/KIE_SystemPrompt_Selector.md).
+- Give references names with [Kling Elements](web/docs/KIE_Kling_Elements.md) and combine them with [Kling Elements Batch](web/docs/KIE_Kling_Elements_Batch.md).
+- Check inputs before generating with [Kling 3.0 Preflight](web/docs/KIE_Kling3_Preflight.md) or [Seedance 2.0 Preflight](web/docs/KIE_Seedance2_Preflight.md). Connect the Kling preflight output to `kling_data` on the Video node.
 
 ## Included Example Workflows
 
-This repository includes several example workflows intended as both a test bed and a reference for how these nodes can be used together.
+Open a file from [example_workflows](example_workflows/) in ComfyUI. Some examples predate the newest nodes.
 
 ---
 
 ### 1) Node Pack Test & Reference Workflow
-**Kie-AI-Nodes.json**
+[Kie-AI-Nodes.json](example_workflows/Kie-AI-Nodes.json)
 
-This workflow includes **all nodes in this pack**, each accompanied by inline notes explaining what the node does and how to use it.
+Use the inline notes to explore the sample nodes and their connections.
 
 **Recommended first step:**  
 Always start by running the **Credits / Account Check** node. This confirms:
@@ -197,7 +85,7 @@ Once credits are confirmed, you can unmute individual node groups and test them 
 ---
 
 ### 2) Nano Banana Pro Grid Workflow (Advanced Example)
-**Kie-AI-Banana-Pro-Grid.json**
+[Kie-AI-Banana-Pro-Grid.json](example_workflows/Kie-AI-Banana-Pro-Grid.json)
 
 This workflow demonstrates a more advanced use case built around **Nano Banana Pro** and grid-based image generation.
 
@@ -226,7 +114,7 @@ Feel free to adapt, simplify, or remix them to fit your own pipelines.
 ---
 
 ### 3) Nano Banana Pro + Nano Banana 2 Comparison Workflow
-**KIE-AI-Banana-Pro-Banana-Pro.json**
+[KIE-AI-Banana-Pro-Banana-Pro.json](example_workflows/KIE-AI-Banana-Pro-Banana-Pro.json)
 
 This workflow is focused on direct comparison between **Nano Banana Pro** and **Nano Banana 2** in a single graph.
 
@@ -240,7 +128,7 @@ This is useful for quickly evaluating model preference by prompt type, fidelity,
 ---
 
 ### 4) Kling 3.0 Motion-Control Workflow
-**Kie AI - Kling 3.0 Motion.json**
+[Kie AI - Kling 3.0 Motion.json](example_workflows/Kie%20AI%20-%20Kling%203.0%20Motion.json)
 
 This workflow is focused on **Kling 3.0 Motion-Control** using:
 - one reference image
@@ -257,6 +145,8 @@ Related docs:
 - [`web/docs/KIE_Kling3_Motion_I2V_Spec.md`](web/docs/KIE_Kling3_Motion_I2V_Spec.md)
 
 ## Changelog
+
+- **0.1.18 (2026-12-13)** adds Nano Banana 3 generation and layer decomposition, plus GPT Image 2.6 with controls that adapt to your chosen output format.
 - 2026-10-06 (0.1.17): Added GPT Image 2.5 Flare/Sunburst selection to both GPT Image nodes, model-aware dropdowns/validation, and transparency MASK output. Existing GPT Image 2 workflow IDs are preserved. Windows ComfyUI/live verification remains pending.
 - 2026-05-08: Bumped package version to 0.1.15 to trigger the ComfyUI build after GPT Image 2 verification.
 - 2026-05-04: Bumped package version to 0.1.14 and added GPT Image 2 text-to-image and image-to-image nodes, including 16-image I2I upload support and KIE resolution compatibility validation.
@@ -295,6 +185,14 @@ Kie.ai uses a credit-based model for requests. There is no subscription requirem
 
 ## Debugging and job visibility
 You can review request history and results at [https://kie.ai/logs](https://kie.ai/logs). Some models can take longer to finish; the default async timeout is set to 2000s to reduce false failures.
+
+## Supporting Development
+
+This project is built for the ComfyUI community and maintained in personal time.
+
+If you find the nodes useful and are already planning to use **Kie.ai**, using the link below is one way to support continued development and improvements. There is no obligation, and everything works the same regardless.
+
+👉 [https://kie.ai](https://kie.ai?ref=e7565cf24a7fad4586341a87eaf21e42)
 
 ## Sponsorship / Development
 

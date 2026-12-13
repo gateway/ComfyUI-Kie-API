@@ -3,6 +3,19 @@
 import torch
 
 
+def _mask_plane(mask, height, width, name):
+    """Validate one ComfyUI MASK and return a CPU float32 plane without changing polarity."""
+    if not isinstance(mask, torch.Tensor):
+        raise RuntimeError(f"{name} must be a ComfyUI MASK tensor.")
+    if mask.ndim == 2:
+        mask = mask.unsqueeze(0)
+    if tuple(mask.shape) != (1, height, width):
+        raise RuntimeError(f"{name} must contain exactly one mask matching the first image ({width}x{height}).")
+    if not torch.isfinite(mask).all() or (mask < 0).any() or (mask > 1).any():
+        raise RuntimeError(f"{name} must contain finite values between 0 and 1.")
+    return mask[0].detach().cpu().float().numpy()
+
+
 def _validate_prompt(prompt: str, *, max_length: int) -> None:
     """Ensure prompts are present and below the specified maximum length."""
     if not prompt:

@@ -50,7 +50,8 @@ def _image_tensor_to_png_bytes(image: torch.Tensor) -> bytes:
 
     working = working.contiguous()
     h, w, _ = working.shape
-    data_bytes = bytes(working.view(-1).tolist())
+    # Preserve the exact bytes without allocating one Python integer per channel.
+    data_bytes = working.numpy().tobytes()
 
     try:
         pil_image = Image.frombytes("RGB", (w, h), data_bytes)

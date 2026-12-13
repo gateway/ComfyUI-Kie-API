@@ -37,6 +37,8 @@ Grok Imagine status: `T2I`, `I2I`, `T2V`, and `I2V` are implemented and document
 ## Image Nodes
 - Nano Banana Pro: [`KIE_NanoBananaPro_Image.md`](KIE_NanoBananaPro_Image.md)
 - Nano Banana 2: [`KIE_NanoBanana2_Image.md`](KIE_NanoBanana2_Image.md)
+- Nano Banana 3: [`KIE_NanoBanana3_Image.md`](KIE_NanoBanana3_Image.md)
+- Nano Banana 3 Layer Decomposition: [`KIE_NanoBanana3_LayerDecomposition.md`](KIE_NanoBanana3_LayerDecomposition.md)
 - GPT Image native controls and compatibility: [`KIE_GPTImage_Native.md`](KIE_GPTImage_Native.md)
 - GPT Image legacy Text-to-Image and provider details: [`KIE_GPTImage2_TextToImage.md`](KIE_GPTImage2_TextToImage.md)
 - GPT Image legacy Image-to-Image and provider details: [`KIE_GPTImage2_ImageToImage.md`](KIE_GPTImage2_ImageToImage.md)

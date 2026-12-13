@@ -19,6 +19,14 @@ from .kie_api.nanobanana2 import (
     RESOLUTION_OPTIONS as NANOBANANA2_RESOLUTION_OPTIONS,
     run_nanobanana2_image_job,
 )
+from .kie_api.nanobanana3 import run_nanobanana3_image_job, run_nanobanana3_layer_job
+from .kie_api.nanobanana3_options import (
+    ASPECT_RATIO_OPTIONS as NANOBANANA3_ASPECT_RATIO_OPTIONS,
+    RESOLUTION_OPTIONS as NANOBANANA3_RESOLUTION_OPTIONS,
+    BACKGROUND_OPTIONS as NANOBANANA3_BACKGROUND_OPTIONS,
+    OUTPUT_FORMAT_OPTIONS as NANOBANANA3_OUTPUT_FORMAT_OPTIONS,
+    LAYER_MODE_OPTIONS as NANOBANANA3_LAYER_MODE_OPTIONS,
+)
 from .kie_api.gpt_image_options import (
     ASPECT_RATIO_OPTIONS as GPT_IMAGE2_ASPECT_RATIO_OPTIONS,
     RESOLUTION_OPTIONS as GPT_IMAGE2_RESOLUTION_OPTIONS,
@@ -348,6 +356,81 @@ Outputs:
             images=images,
         )
         return (image_tensor,)
+
+
+class KIE_NanoBanana3_Image:
+    HELP = """Nano Banana 3: prompt-only generation or editing with up to 14 RGB reference images.
+Mask: white edits, black protects; requires 1–13 images and auto ratio/background, no video.
+Video URL: public YouTube or MP4/MOV/WebM, <=100 MB, <=10 minutes with duration metadata.
+Returns RGB IMAGE, inverse-alpha MASK and task_id. For transparent saving, connect IMAGE and MASK
+directly to Join Image with Alpha; do not manually invert the mask for that node.
+Submits once; only downloads retry. Requeueing may incur another charge.
+"""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"prompt": ("STRING", {"multiline": True})},
+            "optional": {
+                "images": ("IMAGE",),
+                "mask": ("MASK",),
+                "video_url": ("STRING", {"default": "", "tooltip": "Public YouTube or MP4/MOV/WebM. Provider checks <=100 MB and <=10 minutes with duration metadata."}),
+                "aspect_ratio": ("COMBO", {"options": NANOBANANA3_ASPECT_RATIO_OPTIONS, "default": "auto"}),
+                "resolution": ("COMBO", {"options": NANOBANANA3_RESOLUTION_OPTIONS, "default": "1K"}),
+                "background": ("COMBO", {"options": NANOBANANA3_BACKGROUND_OPTIONS, "default": "auto"}),
+                "output_format": ("COMBO", {"options": NANOBANANA3_OUTPUT_FORMAT_OPTIONS, "default": "auto"}),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE", "MASK", "STRING")
+    RETURN_NAMES = ("image", "mask", "task_id")
+    FUNCTION = "generate"
+    CATEGORY = "kie/api"
+
+    def generate(self, prompt, images=None, mask=None, video_url="", aspect_ratio="auto",
+                 resolution="1K", background="auto", output_format="auto", log=True):
+        return run_nanobanana3_image_job(prompt=prompt, images=images, mask=mask, video_url=video_url,
+            aspect_ratio=aspect_ratio, resolution=resolution, background=background,
+            output_format=output_format, log=log)
+
+
+class KIE_NanoBanana3_LayerDecomposition:
+    HELP = """Split exactly one RGB image into an opaque background and aligned transparent foreground layers.
+Each layers IMAGE index matches the same masks index. Opacity = 1-mask. Count includes background.
+Originals and manifest save to output/kie/nano_banana_3/<task_id>/ by default; no signed URLs stored.
+Automatic count has variable cost; billing is per returned layer including background.
+advanced enables UNVERIFIED count/descriptions/ratio/resolution controls. Inactive widgets are ignored.
+Large outputs need substantial RAM (six 8K RGB+mask float32 pairs: about 6 GiB before intermediates).
+"""
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {"image": ("IMAGE",)},
+            "optional": {
+                "prompt": ("STRING", {"multiline": True, "default": ""}),
+                "save_originals": ("BOOLEAN", {"default": True}),
+                "advanced": ("BOOLEAN", {"default": False, "tooltip": "Unverified against completed jobs. Off sends only image_url and optional prompt."}),
+                "layer_mode": ("COMBO", {"options": NANOBANANA3_LAYER_MODE_OPTIONS, "default": "Automatic"}),
+                "num_layers": ("INT", {"default": 3, "min": 3, "max": 6, "tooltip": "Fixed count only, including background. Expected billed count; actual count determines billing."}),
+                "layer_prompts": ("STRING", {"multiline": True, "default": "", "tooltip": "Describe layers only: 3–6 nonblank lines, background first; <=500 characters each. Expected count is line count."}),
+                "aspect_ratio": ("COMBO", {"options": NANOBANANA3_ASPECT_RATIO_OPTIONS, "default": "auto", "tooltip": "Advanced only; unverified."}),
+                "resolution": ("COMBO", {"options": NANOBANANA3_RESOLUTION_OPTIONS, "default": "1K", "tooltip": "Advanced only; unverified. Billing is per layer at this tier."}),
+                "log": ("BOOLEAN", {"default": True}),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE", "IMAGE", "MASK", "INT", "STRING", "STRING")
+    RETURN_NAMES = ("background", "layers", "masks", "layer_count", "manifest_path", "task_id")
+    FUNCTION = "decompose"
+    CATEGORY = "kie/api"
+
+    def decompose(self, image, prompt="", save_originals=True, advanced=False, layer_mode="Automatic",
+                  num_layers=3, layer_prompts="", aspect_ratio="auto", resolution="1K", log=True):
+        return run_nanobanana3_layer_job(image=image, prompt=prompt, save_originals=save_originals,
+            advanced=advanced, layer_mode=layer_mode, num_layers=num_layers, layer_prompts=layer_prompts,
+            aspect_ratio=aspect_ratio, resolution=resolution, log=log)
 
 
 class KIE_GPTImage2_TextToImage:
@@ -2470,6 +2553,8 @@ NODE_CLASS_MAPPINGS = {
     "KIE_GetRemainingCredits": KIE_GetRemainingCredits,
     "KIE_NanoBananaPro_Image": KIE_NanoBananaPro_Image,
     "KIE_NanoBanana2_Image": KIE_NanoBanana2_Image,
+    "KIE_NanoBanana3_Image": KIE_NanoBanana3_Image,
+    "KIE_NanoBanana3_LayerDecomposition": KIE_NanoBanana3_LayerDecomposition,
     "KIE_GPTImage2_TextToImage": KIE_GPTImage2_TextToImage,
     "KIE_GPTImage2_ImageToImage": KIE_GPTImage2_ImageToImage,
     "KIE_Seedream45_TextToImage": KIE_Seedream45_TextToImage,
@@ -2503,6 +2588,8 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "KIE_GetRemainingCredits": "KIE Get Remaining Credits",
     "KIE_NanoBananaPro_Image": "KIE Nano Banana Pro (Image)",
     "KIE_NanoBanana2_Image": "Nano Banana 2",
+    "KIE_NanoBanana3_Image": "Nano Banana 3",
+    "KIE_NanoBanana3_LayerDecomposition": "Nano Banana 3 Layer Decomposition",
     "KIE_GPTImage2_TextToImage": "KIE GPT Image (Text-to-Image)",
     "KIE_GPTImage2_ImageToImage": "KIE GPT Image (Image-to-Image)",
     "KIE_Seedream45_TextToImage": "KIE Seedream 4.5 Text-To-Image",
