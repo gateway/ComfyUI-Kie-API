@@ -1,0 +1,14 @@
+# Match the release layout in scripts/registry.py for local Comfy CLI builds.
+*
+!/__init__.py
+!/nodes.py
+!/gpt_image_nodes.py
+!/kie_api/*.py
+!/js/gpt_image.js
+!/config/kie_key.example.txt
+!/web/docs/**
+!/prompts/**
+!/example_workflows/**
+!/pyproject.toml
+!/LICENSE
+!/README.md

@@ -1,21 +1,49 @@
 name: Publish to Comfy registry
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "27 3 * * *"
   push:
     branches:
       - main
     paths:
       - "pyproject.toml"
 
+permissions:
+  contents: read
+
 jobs:
   publish-node:
+    if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
     name: Publish Custom Node to registry
     runs-on: ubuntu-latest
     steps:
       - name: Check out code
         uses: actions/checkout@v4
 
-      - name: Publish Custom Node
-        uses: Comfy-Org/publish-node-action@main
+      - uses: actions/setup-python@v5
         with:
-          personal_access_token: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+          python-version: "3.11"
+      - name: Test registry safeguards
+        run: python -m unittest tests.test_registry
+      - name: Build and check the installation ZIP
+        run: |
+          python -m pip install ruff==0.14.10
+          python scripts/registry.py pack
+      - name: Upload the checked ZIP
+        env:
+          REGISTRY_TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: python scripts/registry.py publish
+
+  registry-status:
+    needs: publish-node
+    if: always() && (github.event_name == 'schedule' || needs.publish-node.result == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check the registry decision for this version
+        run: python scripts/registry.py status
