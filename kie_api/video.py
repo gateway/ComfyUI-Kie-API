@@ -1,10 +1,9 @@
 # kie_api/video.py
 
-import time
 from io import BytesIO
 from pathlib import Path
 
-import folder_paths
+from tempfile import TemporaryDirectory
 from comfy_api.latest import InputImpl
 
 from .http import requests
@@ -28,56 +27,29 @@ def _download_video(url: str) -> bytes:
 def _coerce_video_to_mp4_bytes(video) -> tuple[bytes, str]:
     """Coerce ComfyUI VIDEO input into MP4 bytes for upload."""
     if isinstance(video, (bytes, bytearray)):
+        if not video:
+            raise RuntimeError("video bytes must be non-empty.")
         return bytes(video), "bytes"
 
-    if isinstance(video, str):
-        try:
-            return Path(video).read_bytes(), f"path:{video}"
-        except OSError as exc:
-            raise RuntimeError(f"Failed to read video file: {exc}") from exc
+    # Serialize only native-style VIDEO objects, never resolve caller-supplied paths.
+    if not isinstance(video, (str, dict, Path)):
+        for method in ("save_to", "save"):
+            save = getattr(video, method, None)
+            if callable(save):
+                try:
+                    with TemporaryDirectory(prefix="kie_video_") as directory:
+                        path = Path(directory) / "video.mp4"
+                        save(str(path))
+                        if path.is_symlink() or not path.is_file():
+                            raise RuntimeError("VIDEO serializer must produce a regular file.")
+                        data = path.read_bytes()
+                        if not data:
+                            raise RuntimeError("VIDEO serializer produced an empty file.")
+                        return data, method
+                except Exception as exc:
+                    raise RuntimeError(f"Failed to serialize Comfy VIDEO input: {exc}") from exc
 
-    if isinstance(video, dict):
-        video_path = video.get("path") or video.get("filename")
-        if not video_path:
-            raise RuntimeError("video input dict must include a 'path' or 'filename'.")
-        try:
-            return Path(video_path).read_bytes(), f"dict_path:{video_path}"
-        except OSError as exc:
-            raise RuntimeError(f"Failed to read video file: {exc}") from exc
-
-    temp_dir = None
-    for attr in ("get_temp_directory", "get_temp_folder", "get_output_directory"):
-        getter = getattr(folder_paths, attr, None)
-        if callable(getter):
-            temp_dir = Path(getter())
-            break
-    if temp_dir is None:
-        temp_dir = Path.cwd()
-
-    if hasattr(video, "save_to") and callable(getattr(video, "save_to")):
-        temp_path = temp_dir / f"kie_video_{int(time.time() * 1000)}.mp4"
-        try:
-            video.save_to(str(temp_path))
-            return temp_path.read_bytes(), f"save_to:{temp_path}"
-        except Exception as exc:
-            raise RuntimeError(f"Failed to save Comfy VIDEO input: {exc}") from exc
-
-    if hasattr(video, "save") and callable(getattr(video, "save")):
-        temp_path = temp_dir / f"kie_video_{int(time.time() * 1000)}.mp4"
-        try:
-            video.save(str(temp_path))
-            return temp_path.read_bytes(), f"save:{temp_path}"
-        except Exception as exc:
-            raise RuntimeError(f"Failed to save Comfy VIDEO input: {exc}") from exc
-
-    path_attr = getattr(video, "path", None)
-    if isinstance(path_attr, str):
-        try:
-            return Path(path_attr).read_bytes(), f"path_attr:{path_attr}"
-        except OSError as exc:
-            raise RuntimeError(f"Failed to read video file: {exc}") from exc
-
-    raise RuntimeError("video input must be bytes, a file path string, a dict with a path, or a Comfy VIDEO object.")
+    raise RuntimeError("video input must be non-empty bytes or a Comfy VIDEO object; local paths are not accepted.")
 
 
 def _video_bytes_to_comfy_video(video_bytes: bytes):

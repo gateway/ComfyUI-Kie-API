@@ -110,6 +110,11 @@ def run_gemini3_pro_chat(
     if model == "gemini-3-flash" and response_format_payload is not None:
         raise RuntimeError("response_format is not supported for gemini-3-flash.")
 
+    if messages_json and (images is not None or video is not None or audio is not None):
+        raise RuntimeError("media inputs cannot be used with messages_json.")
+    prepared_video = _coerce_video_to_mp4_bytes(video) if video is not None else None
+    prepared_audio = _coerce_audio_to_wav_bytes(audio) if audio is not None else None
+
     api_key = _load_api_key()
     headers = {
         "Authorization": f"Bearer {api_key}",
@@ -120,10 +125,7 @@ def run_gemini3_pro_chat(
     video_urls: list[str] = []
     audio_urls: list[str] = []
 
-    if messages_json:
-        if images is not None or video is not None or audio is not None:
-            raise RuntimeError("media inputs cannot be used with messages_json.")
-    else:
+    if not messages_json:
         if images is not None:
             if not hasattr(images, "shape"):
                 raise RuntimeError("images input must be a tensor batch.")
@@ -138,15 +140,15 @@ def run_gemini3_pro_chat(
                 image_urls.append(url)
                 _log(log, f"Image {idx + 1} upload success: {_truncate_url(url)}")
 
-        if video is not None:
-            video_bytes, source = _coerce_video_to_mp4_bytes(video)
+        if prepared_video is not None:
+            video_bytes, source = prepared_video
             _log(log, f"Uploading video for {model} ({source})...")
             video_url = _upload_video(api_key, video_bytes)
             video_urls.append(video_url)
             _log(log, f"Video upload success: {_truncate_url(video_url)}")
 
-        if audio is not None:
-            audio_bytes, source = _coerce_audio_to_wav_bytes(audio)
+        if prepared_audio is not None:
+            audio_bytes, source = prepared_audio
             _log(log, f"Uploading audio for {model} ({source})...")
             audio_url = _upload_audio(api_key, audio_bytes)
             audio_urls.append(audio_url)

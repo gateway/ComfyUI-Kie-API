@@ -1,6 +1,5 @@
 """Seedance 2.0 video helpers."""
 
-import json
 import time
 from typing import Any
 
@@ -115,24 +114,22 @@ def _upload_reference_images(api_key: str, images: torch.Tensor | None, log: boo
     return image_urls
 
 
-def _upload_reference_video(api_key: str, reference_video: Any | None, log: bool) -> list[str]:
+def _upload_reference_video(api_key: str, reference_video: bytes | None, log: bool) -> list[str]:
     if reference_video is None:
         return []
 
-    video_bytes, source = _coerce_video_to_mp4_bytes(reference_video)
-    _log(log, f"Uploading reference video for Seedance 2.0 ({source})...")
-    video_url = _upload_video(api_key, video_bytes, filename="seedance2_reference.mp4")
+    _log(log, "Uploading reference video for Seedance 2.0...")
+    video_url = _upload_video(api_key, reference_video, filename="seedance2_reference.mp4")
     _log(log, f"Reference video upload success: {_truncate_url(video_url)}")
     return [video_url]
 
 
-def _upload_reference_audio(api_key: str, reference_audio: Any | None, log: bool) -> list[str]:
+def _upload_reference_audio(api_key: str, reference_audio: bytes | None, log: bool) -> list[str]:
     if reference_audio is None:
         return []
 
-    audio_bytes, source = _coerce_audio_to_wav_bytes(reference_audio)
-    _log(log, f"Uploading reference audio for Seedance 2.0 ({source})...")
-    audio_url = _upload_audio(api_key, audio_bytes, filename="seedance2_reference.wav")
+    _log(log, "Uploading reference audio for Seedance 2.0...")
+    audio_url = _upload_audio(api_key, reference_audio, filename="seedance2_reference.wav")
     _log(log, f"Reference audio upload success: {_truncate_url(audio_url)}")
     return [audio_url]
 
@@ -172,6 +169,11 @@ def _build_seedance2_payload(
         reference_video=reference_video,
         reference_audio=reference_audio,
     )
+    # Validate/serialize both raw references before any image or media upload.
+    if reference_video is not None:
+        reference_video, _ = _coerce_video_to_mp4_bytes(reference_video)
+    if reference_audio is not None:
+        reference_audio, _ = _coerce_audio_to_wav_bytes(reference_audio)
     api_key = _load_api_key()
 
     input_payload: dict[str, Any] = {

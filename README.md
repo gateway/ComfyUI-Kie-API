@@ -4,7 +4,7 @@ Create images, animate stills, compose music and write prompts in ComfyUI using 
 
 ## Recent updates
 
-**0.1.20** keeps development tests and tools out of the ComfyUI install. You still get the same nodes, example workflows, prompts and guides.
+**0.1.21** changes how media files are handled. For Gemini, Seedance and Kling, connect the outputs of ComfyUI’s **Load Audio** or **Load Video** nodes. If a custom workflow passes a filename or path directly, switch it to a media connection. Nano Banana 3 now decodes layers from private temporary storage and checks where it saves originals.
 
 ### New in 0.1.18
 
@@ -150,6 +150,7 @@ Related docs:
 
 ## Changelog
 
+- **0.1.21 (2026-12-19)** prevents direct file reads from audio and video path inputs, protects layer exports and adds media checks before publication. Registry checks now report which files were flagged.
 - **0.1.20 (2026-12-18)** trims the install package and adds automated package and registry status checks. No node changes.
 - **0.1.19 (2026-12-13)** updates the registry description to list newer models first. No node changes.
 - **0.1.18 (2026-12-13)** adds Nano Banana 3 generation and layer decomposition, plus GPT Image 2.6 with controls that adapt to your chosen output format.

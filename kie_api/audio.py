@@ -2,29 +2,17 @@
 
 import wave
 from io import BytesIO
-from pathlib import Path
 from typing import Any
 
 
 def _coerce_audio_to_wav_bytes(audio: Any) -> tuple[bytes, str]:
     """Coerce ComfyUI AUDIO input into WAV bytes for upload."""
     if isinstance(audio, (bytes, bytearray)):
+        if not audio:
+            raise RuntimeError("audio bytes must be non-empty.")
         return bytes(audio), "bytes"
 
-    if isinstance(audio, str):
-        try:
-            return Path(audio).read_bytes(), f"path:{audio}"
-        except OSError as exc:
-            raise RuntimeError(f"Failed to read audio file: {exc}") from exc
-
     if isinstance(audio, dict):
-        audio_path = audio.get("path") or audio.get("filename") or audio.get("file")
-        if isinstance(audio_path, str):
-            try:
-                return Path(audio_path).read_bytes(), f"dict_path:{audio_path}"
-            except OSError as exc:
-                raise RuntimeError(f"Failed to read audio file: {exc}") from exc
-
         waveform = audio.get("waveform")
         sample_rate = audio.get("sample_rate")
         if waveform is not None and sample_rate is not None:
@@ -33,7 +21,7 @@ def _coerce_audio_to_wav_bytes(audio: Any) -> tuple[bytes, str]:
             except Exception as exc:
                 raise RuntimeError(f"Failed to encode audio waveform: {exc}") from exc
 
-    raise RuntimeError("audio input must be bytes, a file path string, or a dict with a path or waveform.")
+    raise RuntimeError("audio input must be non-empty bytes or a Comfy AUDIO waveform/sample_rate dict; local paths are not accepted.")
 
 
 def _waveform_to_wav_bytes(waveform, sample_rate: int) -> bytes:

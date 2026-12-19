@@ -58,6 +58,8 @@ def run_kling26motion_i2v_video(
     video = _validate_video_input(video)
 
     # Load the API key once for uploads and task creation.
+    video_bytes, source_desc = _coerce_video_to_mp4_bytes(video)
+
     api_key = _load_api_key()
 
     if images.shape[0] > 1:
@@ -70,7 +72,6 @@ def run_kling26motion_i2v_video(
     _log(log, f"Image upload success: {_truncate_url(image_url)}")
 
     # Resolve the input video into MP4 bytes so it can be uploaded.
-    video_bytes, source_desc = _coerce_video_to_mp4_bytes(video)
     upload_filename, video_fingerprint = _build_motion_upload_filename(video_bytes)
     _log(log, f"Motion video source: {source_desc}")
     _log(log, f"Motion video fingerprint: {video_fingerprint}")

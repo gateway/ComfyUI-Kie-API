@@ -1,6 +1,6 @@
 [project]
 name = "comfyui-kie-api"
-version = "0.1.20"
+version = "0.1.21"
 description = "Nano Banana 3 and Nano Banana 3 Layer Decomposition for 8K images and transparent layers. Also includes GPT Image 2.6, GPT Image 2.5, Seedance 2.0, Kling 3.0 Motion Control, Grok Imagine, Suno V5, Gemini 3, Flux 2 and Seedream 4.5 via Kie.ai."
 readme = "README.md"
 requires-python = ">=3.10"

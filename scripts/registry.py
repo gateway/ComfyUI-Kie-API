@@ -2,6 +2,7 @@
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -99,6 +100,34 @@ def publish():
     print(f"Uploaded {NAME} {VERSION}. Registry review is separate.")
 
 
+def findings_summary():
+    """Only the versions list exposes status_reason. Keep raw reports out of CI logs."""
+    url = f"{API}/nodes/{NAME}/versions?include_status_reason=true"
+    try:
+        with urlopen(Request(url, headers={"Cache-Control": "no-cache"}), timeout=15) as response:
+            versions = json.load(response)
+        record = next(v for v in versions if v["version"] == VERSION and v["node_id"] == NAME)
+        report = json.loads(record["status_reason"])
+    except (URLError, TimeoutError, ValueError, KeyError, TypeError, StopIteration):
+        return f"Details unavailable. Check {url}"
+    groups = {}
+    if isinstance(report, list):
+        for item in report:
+            if not isinstance(item, dict):
+                continue
+            rule = str(item.get("issue_type", ""))
+            if not re.fullmatch(r"[a-zA-Z0-9_-]+", rule):
+                continue
+            path = str(item.get("file_path", ""))
+            safe_path = path if re.fullmatch(r"[a-zA-Z0-9_./-]+[.]py", path) else ""
+            groups.setdefault(rule, []).append(safe_path)
+    parts = []
+    for rule, paths in groups.items():
+        files = ", ".join(sorted(set(paths) - {""}))
+        parts.append(f"{rule} ({len(paths)}) {files}".strip())
+    return " | ".join([*parts, f"Full review for {VERSION} at {url}"])
+
+
 def status():
     url = f"{API}/nodes/{NAME}/versions/{VERSION}"
     attempts = 1 if os.environ.get("GITHUB_EVENT_NAME") == "schedule" else 9
@@ -115,7 +144,7 @@ def status():
         if state == "NodeVersionStatusActive":
             return
         if state not in ("NodeVersionStatusPending", "Unavailable"):
-            raise SystemExit(f"::error::Registry returned {state} for {VERSION}. Review {url} before another release.")
+            raise SystemExit(f"::error::Registry returned {state} for {VERSION}. {findings_summary()}")
         if attempt + 1 < attempts:
             time.sleep(15)
     if state == "Unavailable":

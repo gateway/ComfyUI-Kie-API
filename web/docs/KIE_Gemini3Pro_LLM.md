@@ -46,3 +46,5 @@ Generate text using Gemini 2.5/3 (Pro/Flash). This node is experimental.
 - If `messages_json` is provided, it is used as the message array and media inputs are rejected.
 - Media inputs are uploaded and added to the message content using the unified `image_url` format.
 - `response_format_json` is rejected for `gemini-3-flash`.
+
+Media sockets accept native ComfyUI VIDEO objects and AUDIO waveform/sample-rate dictionaries where supported. Local file path strings, path dictionaries and object path attributes are rejected before uploads. Custom integrations can continue supplying non-empty media bytes.

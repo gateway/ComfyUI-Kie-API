@@ -114,6 +114,9 @@ def build_kling3_element(
     if not has_images and not has_video:
         raise _validation_error("Element requires either images or video.")
 
+    if has_video:
+        video_bytes, source = _coerce_video_to_mp4_bytes(video)
+
     api_key = _load_api_key()
     description_text = (description or "").strip()
 
@@ -140,7 +143,6 @@ def build_kling3_element(
         }
         return payload
 
-    video_bytes, source = _coerce_video_to_mp4_bytes(video)
     _log(log, f"Uploading element video for '{element_name}' ({source})...")
     video_url = _upload_video(api_key, video_bytes, filename=f"{element_name}.mp4")
     _log(log, f"Element video upload success: {_truncate_url(video_url)}")

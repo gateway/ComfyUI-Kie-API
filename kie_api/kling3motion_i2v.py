@@ -99,6 +99,9 @@ def run_kling3motion_i2v_video(
     images = _validate_image_tensor_batch(images)
     video = _validate_video_input(video)
 
+    video_bytes, source_desc = _coerce_video_to_mp4_bytes(video)
+    _validate_video_bytes(video_bytes)
+
     api_key = _load_api_key()
 
     if images.shape[0] > 1:
@@ -111,8 +114,6 @@ def run_kling3motion_i2v_video(
     image_url = _upload_image(api_key, png_bytes)
     _log(log, f"Image upload success: {_truncate_url(image_url)}")
 
-    video_bytes, source_desc = _coerce_video_to_mp4_bytes(video)
-    _validate_video_bytes(video_bytes)
     upload_filename, video_fingerprint = _build_motion_upload_filename(video_bytes)
     _log(log, f"Motion video source: {source_desc}")
     _log(log, f"Motion video fingerprint: {video_fingerprint}")

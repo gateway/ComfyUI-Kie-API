@@ -13,7 +13,20 @@ permissions:
   contents: read
 
 jobs:
+  media-safety-windows:
+    if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test Windows media and layer exports
+        run: python -X utf8 -m unittest tests.test_media_safety tests.test_nanobanana3
+
   publish-node:
+    needs: media-safety-windows
     if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
     name: Publish Custom Node to registry
     runs-on: ubuntu-latest
@@ -24,8 +37,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Test registry safeguards
-        run: python -m unittest tests.test_registry
+      - name: Test registry and media safeguards
+        run: python -m unittest tests.test_registry tests.test_media_safety tests.test_nanobanana3
       - name: Build and check the installation ZIP
         run: |
           python -m pip install ruff==0.14.10

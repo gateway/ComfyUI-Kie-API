@@ -18,3 +18,5 @@ Build one Kling element payload from images or video.
 ## Outputs
 - `KIE_ELEMENT`: single element payload
 - `STRING`: JSON preview of the element payload
+
+Media sockets accept native ComfyUI VIDEO objects and AUDIO waveform/sample-rate dictionaries where supported. Local file path strings, path dictionaries and object path attributes are rejected before uploads. Custom integrations can continue supplying non-empty media bytes.

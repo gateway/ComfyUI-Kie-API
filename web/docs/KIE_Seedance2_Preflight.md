@@ -39,3 +39,5 @@ Validate Seedance 2.0 inputs, upload required media, and build the exact createT
 - The current `aspect_ratio`, `resolution`, and `duration` options are pinned to the public examples visible in KIE's docs and should be widened only after live API verification.
 - KIE's public marketing copy mentions optional lens locking, but the visible request example does not expose a verified request field for it yet.
 - Current implementation assumes both public model strings use the same request-body shape, with only the `model` value changing.
+
+Media sockets accept native ComfyUI VIDEO objects and AUDIO waveform/sample-rate dictionaries where supported. Local file path strings, path dictionaries and object path attributes are rejected before uploads. Custom integrations can continue supplying non-empty media bytes.

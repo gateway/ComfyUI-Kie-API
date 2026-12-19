@@ -72,3 +72,5 @@ Generate Seedance 2.0 videos with either supported KIE model:
 
 ## Output
 - `video` (VIDEO): SaveVideo-compatible ComfyUI video output.
+
+Media sockets accept native ComfyUI VIDEO objects and AUDIO waveform/sample-rate dictionaries where supported. Local file path strings, path dictionaries and object path attributes are rejected before uploads. Custom integrations can continue supplying non-empty media bytes.

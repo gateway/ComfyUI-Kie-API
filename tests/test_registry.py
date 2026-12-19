@@ -11,8 +11,12 @@ from zipfile import ZipFile
 from scripts import registry
 
 
+class RegistryResponse(BytesIO):
+    status: int
+
+
 def response(data, code=200):
-    result = BytesIO(json.dumps(data).encode())
+    result = RegistryResponse(json.dumps(data).encode())
     result.status = code
     return result
 
@@ -68,11 +72,27 @@ class RegistryTests(unittest.TestCase):
         sleep.assert_called_once()
         self.assertEqual(fetch.call_args.args[0].get_method(), "GET")
 
+    @patch.object(registry, "urlopen")
+    def test_reason_summary_selects_exact_version_without_dumping_report(self, fetch):
+        issue = {"issue_type": "python_sensitive_file_access", "file_path": "kie_api/video.py",
+                 "line_number": 35, "code_snippet": "private content"}
+        fetch.return_value = response([
+            {"version": "older", "status_reason": "unrelated"},
+            {"version": registry.VERSION, "node_id": registry.NAME,
+             "status_reason": json.dumps([issue, issue, {"issue_type": "python_network_operations"}])},
+        ])
+        summary = registry.findings_summary()
+        self.assertIn("python_sensitive_file_access (2)", summary)
+        self.assertIn("kie_api/video.py", summary)
+        self.assertIn("python_network_operations (1)", summary)
+        self.assertNotIn("private content", summary)
+        self.assertIn("include_status_reason=true", fetch.call_args.args[0].full_url)
+
     @patch.dict(os.environ, GITHUB_EVENT_NAME="schedule")
     @patch.object(registry, "urlopen")
     def test_daily_check_rejects_flagged_and_unavailable(self, fetch):
         for state in ("Flagged", "Banned", "Deleted"):
-            fetch.return_value = record(state)
+            fetch.side_effect = [record(state), TimeoutError()]
             with self.assertRaisesRegex(SystemExit, state):
                 registry.status()
         fetch.side_effect = TimeoutError()

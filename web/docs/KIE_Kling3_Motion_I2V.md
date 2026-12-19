@@ -32,3 +32,5 @@ Generate a short video clip from a single reference image and a motion-driver vi
 - This node uses internal defaults for polling/retries/timeouts (not exposed in the UI).
 - If a job takes unusually long or fails, check https://kie.ai/logs.
 - Insufficient credits: Check remaining credits and top up your KIE account.
+
+Media sockets accept native ComfyUI VIDEO objects and AUDIO waveform/sample-rate dictionaries where supported. Local file path strings, path dictionaries and object path attributes are rejected before uploads. Custom integrations can continue supplying non-empty media bytes.
